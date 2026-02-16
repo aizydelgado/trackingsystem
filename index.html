@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Borrowing and Return Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #2d3e73;
+    color: #a8d0ff;
+    overflow-x: hidden;
+}
+
+/* ========== SECTIONS ========== */
+.section {
+    position: absolute;
+    width: 100%;
+    height: 100vh;
+    padding: 40px;
+    box-sizing: border-box;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+/* ========== TITLE ========== */
+h1 {
+    font-size: 50px;
+    margin-top: 100px;
+    margin-bottom: 40px;
+}
+
+/* ========== BUTTONS ========== */
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+.buttons button {
+    padding: 12px 28px;
+    border-radius: 30px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.borrow-btn { background: #f4a261; }
+.return-btn { background: #2a9d8f; color: white; }
+.register-btn { background: #ffbe0b; }
+
+.buttons button:hover {
+    transform: scale(1.08);
+}
+
+.back-btn {
+    position: absolute;
+    top: 30px;
+    left: 30px;
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: none;
+    background: #1d3557;
+    color: white;
+    cursor: pointer;
+}
+
+/* ========== CARDS ========== */
+.items {
+    display: grid;
+    grid-template-columns: repeat(2, 220px);
+    gap: 25px;
+    justify-content: center;
+}
+
+.card {
+    background: white;
+    color: #2d3e73;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    margin-top: 10px;
+    display: inline-block;
+}
+
+.available { background: #c6f6d5; }
+.low { background: #fefcbf; }
+.none { background: #fed7d7; }
+
+/* ========== FORM ========== */
+form {
+    background: white;
+    color: #2d3e73;
+    padding: 30px;
+    width: 320px;
+    margin: auto;
+    border-radius: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+}
+
+form button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 20px;
+    background: #2d3e73;
+    color: white;
+    cursor: pointer;
+}
+
+/* Floating Shapes */
+.shape {
+    position: absolute;
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+    100% { transform: translateY(0px); }
+}
+
+.circle1 { left: 60px; top: 200px; width: 90px; height: 90px; background: #4c6ef5; border-radius: 50%; }
+.square1 { right: 80px; top: 170px; width: 80px; height: 80px; background: #f4a261; }
+</style>
+
+<script>
+let equipment = {
+    Keyboard: 5,
+    Projector: 1,
+    Mouse: 3,
+    Headphone: 1,
+    Printer: 0
+};
+
+let selectedItem = "";
+
+/* Switch sections */
+function showSection(id) {
+    document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    updateBorrowCards();
+}
+
+/* Update stock display */
+function updateBorrowCards() {
+    document.querySelectorAll(".card[data-item]").forEach(card => {
+        let item = card.getAttribute("data-item");
+        let status = card.querySelector(".status");
+
+        if (!status) return;
+
+        let count = equipment[item];
+
+        if (count <= 0) {
+            status.textContent = "No Available";
+            status.className = "status none";
+        } else if (count == 1) {
+            status.textContent = "1 Available";
+            status.className = "status low";
+        } else {
+            status.textContent = count + " Available";
+            status.className = "status available";
+        }
+    });
+}
+
+/* Borrow */
+function selectItem(item) {
+    if (equipment[item] <= 0) {
+        alert("This item is not available.");
+        return;
+    }
+    selectedItem = item;
+    document.getElementById("selectedItemName").textContent = item;
+    document.getElementById("quantityInput").max = equipment[item];
+    showSection("borrowQuantity");
+}
+
+function confirmBorrow() {
+    let qty = parseInt(document.getElementById("quantityInput").value);
+
+    if (!qty || qty <= 0) {
+        alert("Enter valid quantity.");
+        return;
+    }
+
+    if (qty > equipment[selectedItem]) {
+        alert("Not enough stock available.");
+        return;
+    }
+
+    equipment[selectedItem] -= qty;
+    alert("Borrowed successfully!");
+    showSection("home");
+}
+
+/* Return */
+function returnItem(item) {
+    equipment[item] += 1;
+    alert("Returned!");
+    showSection("home");
+}
+
+/* Register */
+function registerUser(event) {
+    event.preventDefault();
+    alert("Registered!");
+    showSection("home");
+}
+</script>
+</head>
+
+<body>
+
+<div class="shape circle1"></div>
+<div class="shape square1"></div>
+
+<!-- HOME -->
+<div id="home" class="section active">
+    <h1>Borrowing and<br>Return Tracker</h1>
+    <div class="buttons">
+        <button class="borrow-btn" onclick="showSection('borrow')">Borrow</button>
+        <button class="return-btn" onclick="showSection('return')">Return</button>
+        <button class="register-btn" onclick="showSection('register')">Register</button>
+    </div>
+</div>
+
+<!-- BORROW -->
+<div id="borrow" class="section">
+    <button class="back-btn" onclick="showSection('home')">← Back</button>
+    <h1>Select Equipment</h1>
+    <div class="items">
+        <div class="card" data-item="Keyboard" onclick="selectItem('Keyboard')">Keyboard<div class="status"></div></div>
+        <div class="card" data-item="Projector" onclick="selectItem('Projector')">Projector<div class="status"></div></div>
+        <div class="card" data-item="Mouse" onclick="selectItem('Mouse')">Mouse<div class="status"></div></div>
+        <div class="card" data-item="Headphone" onclick="selectItem('Headphone')">Headphone<div class="status"></div></div>
+        <div class="card" data-item="Printer" onclick="selectItem('Printer')">Printer<div class="status"></div></div>
+    </div>
+</div>
+
+<!-- BORROW QUANTITY -->
+<div id="borrowQuantity" class="section">
+    <button class="back-btn" onclick="showSection('borrow')">← Back</button>
+    <h1>How many to borrow?</h1>
+    <h2 id="selectedItemName"></h2>
+    <input type="number" id="quantityInput" min="1" value="1" style="padding:10px; width:100px; border-radius:10px;">
+    <div style="margin-top:30px;">
+        <button class="borrow-btn" onclick="confirmBorrow()">Done</button>
+    </div>
+</div>
+
+<!-- RETURN -->
+<div id="return" class="section">
+    <button class="back-btn" onclick="showSection('home')">← Back</button>
+    <h1>Click Item to Return</h1>
+    <div class="items">
+        <div class="card" onclick="returnItem('Keyboard')">Keyboard</div>
+        <div class="card" onclick="returnItem('Projector')">Projector</div>
+        <div class="card" onclick="returnItem('Mouse')">Mouse</div>
+        <div class="card" onclick="returnItem('Headphone')">Headphone</div>
+        <div class="card" onclick="returnItem('Printer')">Printer</div>
+    </div>
+</div>
+
+<!-- REGISTER -->
+<div id="register" class="section">
+    <button class="back-btn" onclick="showSection('home')">← Back</button>
+    <h1>Register</h1>
+    <form onsubmit="registerUser(event)">
+        <input type="text" placeholder="Full Name" required>
+        <input type="email" placeholder="Email Address" required>
+        <input type="text" placeholder="ID Number" required>
+        <button type="submit">Register</button>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Borrow Equipment</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <h1>Borrow Equipment</h1>
+
+    <div class="equipment">
+        <button onclick="borrowItem('Keyboard')">⌨️ Keyboard</button>
+        <button onclick="borrowItem('Mouse')">🖱️ Mouse</button>
+        <button onclick="borrowItem('Printer')">🖨️ Printer</button>
+        <button onclick="borrowItem('HDMI')">🔌 HDMI</button>
+        <button onclick="borrowItem('Monitor')">🖥️ Monitor</button>
+    </div>
+
+    <div id="borrowSection" class="hidden">
+        <h3 id="selectedItem"></h3>
+        <input type="number" id="quantity" placeholder="Enter quantity">
+        <button onclick="confirmBorrow()">Done</button>
+    </div>
+
+    <br>
+    <a href="index.html" class="back">⬅ Back to Home</a>
+</div>
+
+</body>
+</html>
